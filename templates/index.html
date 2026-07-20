@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile-DenseNet | Deteksi Retakan Permukaan Beton Bangunan</title>
+  <meta name="description" content="Aplikasi Web Deteksi Retakan Permukaan Beton Bangunan Menggunakan Model Fusion Deep Learning Mobile-DenseNet (MobileNetV2 + DenseNet169).">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <i class="fa-solid fa-cube"></i>
+      </div>
+      <div class="brand-text">
+        <h1>Mobile-DenseNet Detector</h1>
+        <span>DEEP LEARNING FUSION ARCHITECTURE</span>
+      </div>
+    </div>
+    
+    <div class="status-badge" id="serverStatusBadge">
+      <span class="pulse-dot"></span>
+      <span id="serverLatency">Memeriksa Koneksi Model...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <!-- Hero / Metrics Banner -->
+    <section class="metrics-banner" aria-label="Ringkasan Performa Model">
+      <div class="metric-card">
+        <div class="metric-title">Model Architecture</div>
+        <div class="metric-value">Mobile-DenseNet</div>
+        <div class="metric-desc">Fusion MobileNetV2 + DenseNet169</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Test Accuracy</div>
+        <div class="metric-value" style="color: #38bdf8;">99.87%</div>
+        <div class="metric-desc">Test Loss: 0.006 (Top Performance)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Model Complexity</div>
+        <div class="metric-value">5.71M Params</div>
+        <div class="metric-desc">62% Lebih Hemat dari DenseNet169</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Explainable AI</div>
+        <div class="metric-value" style="color: #6366f1;">Grad-CAM</div>
+        <div class="metric-desc">Visualisasi Heatmap Area Retakan</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid -->
+    <div class="workspace-grid">
+      
+      <!-- Panel 1: Upload & Input -->
+      <section class="glass-panel" id="panelUpload" aria-label="Panel Upload Citra">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary-cyan);"></i> Input Citra Beton</h2>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Format: JPG, PNG, WEBP</span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div class="upload-area" id="uploadArea">
+          <i class="fa-solid fa-images upload-icon"></i>
+          <div class="upload-text">
+            <h3>Tarik & Lepaskan Citra Beton Di Sini</h3>
+            <p>Atau klik untuk memilih file dari komputer Anda</p>
+          </div>
+          <input type="file" id="fileInput" class="file-input" accept="image/*">
+        </div>
+
+        <!-- Sample Gallery for Fast Testing -->
+        <div class="sample-section">
+          <div class="sample-title">Atau Coba Pengujian Instan Menggunakan Citra Sampel:</div>
+          <div class="sample-grid">
+            <div class="sample-card" onclick="loadSample('crack')">
+              <img src="{{ url_for('static', filename='samples/sample_crack.png') }}" alt="Sampel Beton Retak">
+              <div class="sample-info">
+                <span>Sampel Crack</span>
+                <small>Permukaan Retak</small>
+              </div>
+            </div>
+            
+            <div class="sample-card" onclick="loadSample('normal')">
+              <img src="{{ url_for('static', filename='samples/sample_normal.png') }}" alt="Sampel Beton Normal">
+              <div class="sample-info">
+                <span>Sampel Normal</span>
+                <small>Non-Crack / Mulus</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Analysis & Grad-CAM Visualizer -->
+      <section class="glass-panel" style="position: relative;" id="panelResults" aria-label="Panel Hasil Deteksi">
+        
+        <!-- Loading Spinner Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <div class="loading-text">Memproses Citra dengan Model Mobile-DenseNet...</div>
+        </div>
+
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-chart-pie" style="color: var(--primary-indigo);"></i> Hasil Deteksi & Visualisasi</h2>
+          <span style="font-size: 0.75rem; color: var(--primary-cyan);">Grad-CAM Enabled</span>
+        </div>
+
+        <!-- Empty State Placeholder -->
+        <div class="result-placeholder" id="resultPlaceholder">
+          <i class="fa-solid fa-microscope"></i>
+          <h3>Belum Ada Citra yang Diuji</h3>
+          <p style="font-size: 0.85rem; margin-top: 6px; max-width: 300px;">
+            Unggah citra beton pada panel kiri atau gunakan sampel instan untuk melihat hasil deteksi dan heatmap Grad-CAM.
+          </p>
+        </div>
+
+        <!-- Active Result View -->
+        <div class="result-content" id="resultContent">
+          
+          <!-- Status Prediction Badge -->
+          <div class="prediction-badge crack" id="predictionBadge">
+            <div class="badge-text">
+              <h3 id="badgeTitle">CRACK DETECTED</h3>
+              <p id="badgeSub">Terdeteksi retakan pada permukaan beton</p>
+            </div>
+            <div class="confidence-chip" id="confidenceChip">99.8%</div>
+          </div>
+
+          <!-- Tab Bar for Image Views -->
+          <div class="visualizer-tabs">
+            <button class="tab-btn" id="tabRaw"><i class="fa-solid fa-image"></i> Citra Asli</button>
+            <button class="tab-btn" id="tabHeatmap"><i class="fa-solid fa-fire"></i> Heatmap</button>
+            <button class="tab-btn active" id="tabOverlay"><i class="fa-solid fa-layer-group"></i> Overlay Grad-CAM</button>
+          </div>
+
+          <!-- Viewport Box -->
+          <div class="image-viewport">
+            <img id="activeImage" src="" alt="Hasil Visualisasi Deteksi">
+          </div>
+
+          <!-- Metadata Properties -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px;">
+            <div><span style="color: var(--text-muted);">Nama File:</span> <strong id="metaFilename">-</strong></div>
+            <div><span style="color: var(--text-muted);">Dimensi:</span> <strong id="metaResolution">-</strong></div>
+            <div><span style="color: var(--text-muted);">Waktu Inferensi:</span> <strong id="metaLatency" style="color: var(--primary-cyan);">-</strong></div>
+            <div><span style="color: var(--text-muted);">Probabilitas Crack:</span> <strong id="metaProb">-</strong></div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Prediction History Section -->
+    <section class="glass-panel history-section" id="panelHistory" aria-label="Riwayat Deteksi Sesi">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-cyan);"></i> Riwayat Pengujian Citra (Sesi Ini)</h2>
+        <button class="btn-export" id="btnExportCSV"><i class="fa-solid fa-file-csv"></i> Ekspor Laporan CSV</button>
+      </div>
+
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama File</th>
+            <th>Prediksi Model</th>
+            <th>Tingkat Kepastian (%)</th>
+            <th>Waktu Inferensi</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada riwayat pengujian.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- JavaScript App Logic -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
