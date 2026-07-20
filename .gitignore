@@ -1,0 +1,20 @@
+# Python Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & Temp
+.env
+.venv
+env/
+venv/
+ENV/
+*.log
+
+# OS Generated
+.DS_Store
+Thumbs.db
+
+# Large raw datasets (download links are provided in DATASET_INFO.md)
+crack_dataset/
+*.zip
