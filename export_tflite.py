@@ -17,14 +17,19 @@ import os
 import sys
 from pathlib import Path
 
+# Protect import with # type: ignore and try-except
+HAS_TF = False
 try:
-    import tensorflow as tf
-    from tensorflow.keras import layers, Model, Input
-    from tensorflow.keras.applications import MobileNetV2, DenseNet169
+    import tensorflow as tf  # type: ignore
+    from tensorflow.keras import layers, Model, Input  # type: ignore
+    from tensorflow.keras.applications import MobileNetV2, DenseNet169  # type: ignore
+    HAS_TF = True
 except ImportError:
-    print("\n[PERINGATAN] TensorFlow belum terpasang.")
-    print("Jalankan perintah ini terlebih dahulu: pip install tensorflow\n")
-    sys.exit(1)
+    HAS_TF = False
+    tf = None  # type: ignore
+    layers = Model = Input = MobileNetV2 = DenseNet169 = None  # type: ignore
+    print("\n[PERINGATAN] TensorFlow belum terpasang di interpreter lokal ini.")
+    print("Jalankan di Google Colab GPU atau install via: pip install tensorflow\n")
 
 IMG_SIZE = (96, 96)
 
@@ -79,16 +84,18 @@ def build_mobile_densenet(input_shape=(96, 96, 3)):
 
 def optimize_and_export(output_dir="models"):
     """Mengonversi dan mengompresi model Keras ke format TFLite Quantized."""
+    if not HAS_TF:
+        print("[INFO] TensorFlow tidak tersedia di lingkungan lokal ini.")
+        return
+
     os.makedirs(output_dir, exist_ok=True)
     print("1. Membangun model Mobile-DenseNet...")
     model = build_mobile_densenet()
     
-    # 1. Simpan format Keras murni (.keras)
     keras_path = os.path.join(output_dir, "mobile_densenet.keras")
     model.save(keras_path)
     print(f"   [OK] Model Keras tersimpan di: {keras_path}")
 
-    # 2. Konversi ke TensorFlow Lite dengan Kuantisasi Dynamic Range
     print("2. Mengonversi model ke TFLite dengan Dynamic Range Quantization...")
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
@@ -100,7 +107,6 @@ def optimize_and_export(output_dir="models"):
 
     print(f"   [OK] Model TFLite Quantized tersimpan di: {tflite_path}")
     print(f"   [UKURAN FILE] {os.path.getsize(tflite_path) / (1024 * 1024):.2f} MB")
-    print("\n[SELESAI] Model berhasil dioptimalkan untuk eksekusi cepat!")
 
 if __name__ == "__main__":
     optimize_and_export()
