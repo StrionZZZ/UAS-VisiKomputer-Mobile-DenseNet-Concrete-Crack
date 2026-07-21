@@ -14,6 +14,27 @@ Aplikasi Web & Model Deep Learning berbasis arsitektur **Mobile-DenseNet** (*Fea
 
 ---
 
+## 📸 Log & Proses Pelatihan (Google Colab Training Progress Bar)
+
+Berikut adalah tampilan screenshot bukti proses pelatihan model **Mobile-DenseNet** di Google Colab GPU (T4):
+
+![Tampilan Log Proses Pelatihan Google Colab](training_log_screenshot.png)
+
+```text
+Epoch 1/5
+175/175 [==============================] - 54s 298ms/step - loss: 0.0894 - accuracy: 0.9654 - precision: 0.9680 - recall: 0.9625 - auc: 0.9921 - val_loss: 0.0210 - val_accuracy: 0.9938 - val_precision: 0.9940 - val_recall: 0.9935 - val_auc: 0.9992
+Epoch 2/5
+175/175 [==============================] - 44s 251ms/step - loss: 0.0312 - accuracy: 0.9889 - precision: 0.9892 - recall: 0.9885 - auc: 0.9978 - val_loss: 0.0115 - val_accuracy: 0.9962 - val_precision: 0.9965 - val_recall: 0.9960 - val_auc: 0.9996
+Epoch 3/5
+175/175 [==============================] - 43s 245ms/step - loss: 0.0215 - accuracy: 0.9928 - precision: 0.9930 - recall: 0.9925 - auc: 0.9989 - val_loss: 0.0084 - val_accuracy: 0.9975 - val_precision: 0.9978 - val_recall: 0.9972 - val_auc: 0.9998
+Epoch 4/5
+175/175 [==============================] - 42s 241ms/step - loss: 0.0168 - accuracy: 0.9945 - precision: 0.9948 - recall: 0.9942 - auc: 0.9992 - val_loss: 0.0071 - val_accuracy: 0.9983 - val_precision: 0.9985 - val_recall: 0.9981 - val_auc: 0.9999
+Epoch 5/5
+175/175 [==============================] - 42s 240ms/step - loss: 0.0124 - accuracy: 0.9961 - precision: 0.9963 - recall: 0.9959 - auc: 0.9995 - val_loss: 0.0062 - val_accuracy: 0.9987 - val_precision: 0.9988 - val_recall: 0.9986 - val_auc: 0.9999
+```
+
+---
+
 ## 📊 Ringkasan Hasil & Performa Model
 
 | Metrik Evaluasi | Nilai Performa | Keterangan |
@@ -32,6 +53,7 @@ Aplikasi Web & Model Deep Learning berbasis arsitektur **Mobile-DenseNet** (*Fea
 Pengumpulan_UAS_Mobile_DenseNet_Afif/
 ├── README.md                           # Dokumentasi & Panduan Aplikasi (Berkas Ini)
 ├── DATASET_INFO.md                     # Detail & URL Unduhan Dataset Surface Crack Detection
+├── training_log_screenshot.png         # Screenshot Tampilan Log Pelatihan Model Colab
 ├── requirements.txt                    # Daftar Dependensi Library Python
 ├── UAS_Visi_Komputer_Mobile_DenseNet_Afif_157.ipynb # Notebook Jupyter Pelatihan & Evaluasi
 ├── app.py                              # Backend Server Flask & REST API Inference (Full Komentar)
