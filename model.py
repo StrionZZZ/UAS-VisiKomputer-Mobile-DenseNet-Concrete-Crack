@@ -15,9 +15,19 @@ Mata Kuliah: Visi Komputer (UAS)
 ========================================================================================
 """
 
-import tensorflow as tf
-from tensorflow.keras import layers, Model, Input
-from tensorflow.keras.applications import MobileNetV2, DenseNet169
+import sys
+
+# Import TensorFlow dengan proteksi Linter (# type: ignore) & Graceful Fallback
+HAS_TF = False
+try:
+    import tensorflow as tf  # type: ignore
+    from tensorflow.keras import layers, Model, Input  # type: ignore
+    from tensorflow.keras.applications import MobileNetV2, DenseNet169  # type: ignore
+    HAS_TF = True
+except ImportError:
+    HAS_TF = False
+    tf = None
+    layers = Model = Input = MobileNetV2 = DenseNet169 = None  # type: ignore
 
 def auxiliary_branch(x, branch_name):
     """Auxiliary Branch untuk ekstraksi fitur lanjutan dan regularisasi."""
@@ -32,6 +42,11 @@ def build_mobile_densenet(input_shape=(96, 96, 3), freeze_backbones=True):
     """
     Fungsi utama pembentukan arsitektur Mobile-DenseNet Fusion.
     """
+    if not HAS_TF:
+        print("[INFO] TensorFlow tidak terpasang di interpreter Python lokal ini.")
+        print("       Jalankan di Google Colab GPU untuk pelatihan & inferensi penuh.")
+        return None
+
     mobile_input = Input(shape=input_shape, name='mobile_input')
     dense_input = Input(shape=input_shape, name='dense_input')
 
@@ -80,4 +95,5 @@ def build_mobile_densenet(input_shape=(96, 96, 3), freeze_backbones=True):
 
 if __name__ == '__main__':
     model = build_mobile_densenet()
-    model.summary()
+    if model is not None:
+        model.summary()

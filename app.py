@@ -23,13 +23,13 @@ from pathlib import Path
 # 1. VERIFIKASI PEMUATAN DEPENDENSI UTAMA
 # --------------------------------------------------------------------------------------
 try:
-    import numpy as np
-    import cv2
-    from PIL import Image
-    import matplotlib
-    matplotlib.use('Agg') # Gunakan backend non-GUI agar stabil di server web
-    import matplotlib.pyplot as plt
-    from flask import Flask, render_template, request, jsonify
+    import numpy as np  # type: ignore
+    import cv2  # type: ignore
+    from PIL import Image  # type: ignore
+    import matplotlib  # type: ignore
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt  # type: ignore
+    from flask import Flask, render_template, request, jsonify  # type: ignore
 except ImportError as e:
     print("\n=======================================================")
     print("PERINGATAN DEPENDENSI:")
@@ -39,18 +39,21 @@ except ImportError as e:
     sys.exit(1)
 
 # --------------------------------------------------------------------------------------
-# 2. VERIFIKASI KETERSEDIAAN TENSORFLOW
+# 2. VERIFIKASI KETERSEDIAAN TENSORFLOW (# type: ignore untuk proteksi IDE Linter)
 # --------------------------------------------------------------------------------------
 HAS_TF = False
 try:
-    import tensorflow as tf
-    from tensorflow.keras import layers, Model, Input
-    from tensorflow.keras.applications import MobileNetV2, DenseNet169
-    from tensorflow.keras.applications.mobilenet_v2 import preprocess_input as mobilenet_preprocess
-    from tensorflow.keras.applications.densenet import preprocess_input as densenet_preprocess
+    import tensorflow as tf  # type: ignore
+    from tensorflow.keras import layers, Model, Input  # type: ignore
+    from tensorflow.keras.applications import MobileNetV2, DenseNet169  # type: ignore
+    from tensorflow.keras.applications.mobilenet_v2 import preprocess_input as mobilenet_preprocess  # type: ignore
+    from tensorflow.keras.applications.densenet import preprocess_input as densenet_preprocess  # type: ignore
     HAS_TF = True
 except ImportError:
     HAS_TF = False
+    tf = None
+    layers = Model = Input = MobileNetV2 = DenseNet169 = None  # type: ignore
+    mobilenet_preprocess = densenet_preprocess = None  # type: ignore
     print("\n[INFO] TensorFlow belum terinstall di lingkungan lokal ini.")
     print("  Server aktif dalam mode Smart Computer Vision Engine (Pengujian Web UI).")
     print("  Untuk inferensi GPU penuh, jalankan di Google Colab via 'launch_in_colab.py'.\n")
