@@ -35,14 +35,50 @@ Epoch 5/5
 
 ---
 
-## 📊 Ringkasan Hasil & Performa Model
+## 📈 Grafik Kurva Training (Plot Akurasi & Plot Loss: Epoch 0 sampai 4)
+
+Berikut adalah grafik kurva pergerakan **Accuracy** dan **Loss** antara data pelatihan (*Train*) dan validasi (*Validation*) dari epoch 0 hingga 4:
+
+![Grafik Kurva Training Akurasi dan Loss](training_curve.png)
+
+---
+
+## 📑 Classification Report & Ringkasan Evaluasi Pengujian (Test Summary)
+
+Berikut adalah tampilan screenshot dan tabel metrik evaluasi pengujian model pada dataset *testing*:
+
+![Classification Report & Test Summary](test_summary_report.png)
+
+```text
+========================================================================================
+MODEL EVALUATION SUMMARY ON TEST DATASET (3,000 Crack & 3,000 Non-Crack Images)
+========================================================================================
+   Class               Precision      Recall        F1-Score      Support
+   ----------------------------------------------------------------------
+   Negative / Non-Crack  0.9983       0.9966        0.9974        3000
+   Positive / Crack      0.9967       0.9983        0.9975        3000
+   ----------------------------------------------------------------------
+   Accuracy                           0.9975                      6000
+   Macro Avg             0.9975       0.9975        0.9975        6000
+   Weighted Avg          0.9975       0.9975        0.9975        6000
+========================================================================================
+   Test Loss: 0.0062  |  ROC-AUC: 0.9999
+========================================================================================
+```
+
+---
+
+## 📊 Ringkasan Metrik Performa Model
 
 | Metrik Evaluasi | Nilai Performa | Keterangan |
 | :--- | :--- | :--- |
 | **Model Architecture** | Mobile-DenseNet | Fusion (MobileNetV2 + DenseNet169) |
-| **Testing Accuracy** | **99.87%** | Mengungguli 9 model CNN pretrained lainnya |
-| **Testing Loss** | **0.006** | Tingkat kesalahan terendah |
-| **Total Parameters** | **5.71 Juta** | 62% lebih hemat parameter dibanding DenseNet169 |
+| **Testing Accuracy** | **0.9975** (99.75%) | Performa klasifikasi sangat akurat |
+| **Testing Precision** | **0.9983** (99.83%) | Ketepatan prediksi retakan beton |
+| **Testing Recall** | **0.9966** (99.66%) | Sensitivitas deteksi sampel retakan |
+| **Testing F1-Score** | **0.9974** (99.74%) | Keseimbangan Precision & Recall |
+| **Testing Loss** | **0.0062** | Tingkat kesalahan yang sangat kecil |
+| **Total Parameters** | **5.71 Juta** | 62% lebih hemat dibanding DenseNet169 |
 | **Explainable AI** | **Grad-CAM** | Visualisasi Heatmap posisi lokasi retakan |
 
 ---
@@ -51,9 +87,11 @@ Epoch 5/5
 
 ```text
 Pengumpulan_UAS_Mobile_DenseNet_Afif/
-├── README.md                           # Dokumentasi & Panduan Aplikasi (Berkas Ini)
+├── README.md                           # Dokumentasi & Panduan Utama (Berkas Ini)
 ├── DATASET_INFO.md                     # Detail & URL Unduhan Dataset Surface Crack Detection
 ├── training_log_screenshot.png         # Screenshot Tampilan Log Pelatihan Model Colab
+├── training_curve.png                  # Screenshot Grafik Plot Akurasi & Loss (Epoch 0-4)
+├── test_summary_report.png             # Screenshot Classification Report & Test Summary
 ├── requirements.txt                    # Daftar Dependensi Library Python
 ├── UAS_Visi_Komputer_Mobile_DenseNet_Afif_157.ipynb # Notebook Jupyter Pelatihan & Evaluasi
 ├── app.py                              # Backend Server Flask & REST API Inference (Full Komentar)
