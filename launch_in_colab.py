@@ -1,40 +1,47 @@
 """
-========================================================================================
-SKRIP PELUNCUR WEB APPLICATION DI GOOGLE COLAB (NGROK TUNNEL)
-========================================================================================
-Deskripsi:
-Jalankan skrip ini di Google Colab untuk membuat Web Application publik secara instan.
-Aplikasi akan dapat diakses oleh siapa saja melalui tautan URL Publik ngrok.
-
-Pengembang : Muhammad Afif Nur Rasyad (NIM: C2C023157)
-Mata Kuliah: Visi Komputer (UAS)
-========================================================================================
+Google Colab Web App Launcher Script
+Jalankan skrip ini di sel Google Colab untuk membuka Web Application publik langsung dari Colab.
 """
 
 import os
 import sys
 
-# Pemasangan otomatis pyngrok jika belum terinstall
+# Protected pyngrok import with # type: ignore and automatic fallback
 try:
-    from pyngrok import ngrok
+    from pyngrok import ngrok  # type: ignore
 except ImportError:
-    print("Menginstall pyngrok...")
+    print("[INFO] pyngrok belum terpasang. Menginstall pyngrok...")
     os.system("pip install -q pyngrok")
-    from pyngrok import ngrok
+    try:
+        from pyngrok import ngrok  # type: ignore
+    except ImportError:
+        ngrok = None  # type: ignore
 
-from app import app, load_or_build_model
+try:
+    from app import app, load_or_build_model  # type: ignore
+except ImportError:
+    from web_app.app import app, load_or_build_model  # type: ignore
+
+# Optional NGROK_TOKEN setting
+# NGROK_TOKEN = "YOUR_NGROK_AUTHTOKEN"
+# if ngrok and NGROK_TOKEN != "YOUR_NGROK_AUTHTOKEN":
+#     ngrok.set_auth_token(NGROK_TOKEN)
 
 def launch():
-    """Memuat model dan mengaktifkan tunnel publik ngrok pada port 5000."""
     print("Memuat model Mobile-DenseNet...")
     load_or_build_model()
     
-    # Membuka tunnel port 5000 ke publik
-    public_url = ngrok.connect(5000)
-    print("\n=================================================================")
-    print(f"🚀 WEB APPLICATION DETEKSI RETAKAN BETON BERHASIL AKTIF!")
-    print(f"Buka Link Ini di Browser Anda: {public_url}")
-    print("=================================================================\n")
+    if ngrok:
+        # Buka tunnel port 5000
+        public_url = ngrok.connect(5000)
+        print("\n=======================================================")
+        print(f"[SUCCESS] WEB APPLICATION DETEKSI RETAKAN BETON BERHASIL AKTIF!")
+        print(f"Buka Link Ini di Browser Anda: {public_url}")
+        print("=======================================================\n")
+    else:
+        print("\n=======================================================")
+        print("[INFO] Menjalankan di Localhost http://localhost:5000")
+        print("=======================================================\n")
     
     app.run(port=5000)
 
